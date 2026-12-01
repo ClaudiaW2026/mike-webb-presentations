@@ -236,6 +236,25 @@ footer p{max-width:none;margin:.4em 0}
 .stickybar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(16,26,56,.97);padding:10px 14px;gap:10px}
 .stickybar a{flex:1;justify-content:center}
 @media(max-width:860px){.stickybar.show{display:flex}body{padding-bottom:72px}}
+/* path tiles: one color per path, clear hover, clear selected state */
+.pathtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.ptile{font:inherit;text-align:left;cursor:pointer;color:var(--ink);background:#fff;border:2px solid var(--pc);border-top-width:9px;border-radius:16px;padding:16px 20px 18px;transition:transform .15s,box-shadow .15s,background .15s}
+.ptile b{display:block;font-family:var(--serif);font-size:1.45rem;line-height:1.15;color:var(--pc)}
+.ptile small{display:block;margin-top:5px;font-size:.95rem;color:var(--muted)}
+.ptile .st{display:block;margin-top:10px;font-size:.85rem;font-weight:700;color:var(--pc)}
+.ptile .st:before{content:"Tap to choose"}
+.ptile:hover,.ptile:focus-visible{transform:translateY(-4px);box-shadow:0 12px 26px rgba(23,34,67,.2);background:color-mix(in srgb,var(--pc) 12%,#fff);outline:3px solid color-mix(in srgb,var(--pc) 40%,transparent);outline-offset:2px}
+.ptile[aria-pressed="true"]{background:var(--pc);color:#fff;transform:none;box-shadow:0 8px 20px rgba(23,34,67,.22)}
+.ptile[aria-pressed="true"] b,.ptile[aria-pressed="true"] small,.ptile[aria-pressed="true"] .st{color:#fff}
+.ptile[aria-pressed="true"] .st:before{content:"\2713  Your path"}
+#pathResult{border-left:8px solid var(--pc,var(--accent))}
+.more{display:inline-block;margin-top:8px;font-weight:700;font-size:.92rem;color:var(--accent);text-decoration:none;border-bottom:2px solid currentColor}
+.more:hover{color:var(--navy)}
+@media print{.more{display:none}}
+.card.pc{border-top:9px solid var(--pc)}
+.card.pc h3{color:var(--pc)}
+.card.pc{transition:transform .15s,box-shadow .15s}
+.card.pc:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(23,34,67,.18)}
 /* welcome page: the picker is the whole first screen */
 body[data-mode="both"] .nav .links{display:none}
 body[data-mode="both"] .hero{padding:56px 0 48px}
@@ -406,9 +425,9 @@ body[data-mode="both"] .choose button:hover::after{color:var(--ink)}
     <h2>Which path fits your home?</h2>
     <p class="lede">Every home starts in a different place, so there are three ways to sell with us.</p>
     <div class="grid g3 rv" style="margin-top:22px">
-      <div class="card"><h3>Market-Ready</h3><p>Your home already looks great and nothing needs to be done. We price it, market it, negotiate for you and stay with you through closing.</p></div>
-      <div class="card"><h3>White Glove</h3><p>Your home could use some paint, repairs, cleaning or staging. The White Glove Home Sale Method covers that at no additional cost.</p></div>
-      <div class="card"><h3>Concierge</h3><p>Your home needs something bigger, like a kitchen, a bathroom, floors or a roof. You renovate now and pay for the work at closing.</p></div>
+      <div class="card pc" style="--pc:#2B6A5C"><h3>Market-Ready</h3><p>Your home already looks great and nothing needs to be done. We price it, market it, negotiate for you and stay with you through closing. <a class="more" href="https://claudiawebb.com/sellers" target="_blank" rel="noopener noreferrer">How we sell homes &rarr;</a></p></div>
+      <div class="card pc" style="--pc:#2E3F6E"><h3>White Glove</h3><p>Your home could use some paint, repairs, cleaning or staging. The White Glove Home Sale Method covers that at no additional cost. <a class="more" href="https://claudiawebb.com/sellers" target="_blank" rel="noopener noreferrer">How we sell homes &rarr;</a></p></div>
+      <div class="card pc" style="--pc:#8A5326"><h3>Concierge</h3><p>Your home needs something bigger, like a kitchen, a bathroom, floors or a roof. You renovate now and pay for the work at closing. <a class="more" href="https://claudiawebb.com/sellers/concierge-services" target="_blank" rel="noopener noreferrer">About Concierge &rarr;</a></p></div>
     </div>
     <p style="margin-top:22px">Your path does not change who you work with or how we market your home. You work with Mike and Claudia on all three, with the same marketing on all three.</p>
     <p><b>Selling as is?</b> If that is what you want, we will help. We price your home for its condition, market it with the same photos, video and ads, and negotiate for you. If we see a small change that could help your sale, we will tell you why, and you decide.</p>
@@ -422,7 +441,7 @@ body[data-mode="both"] .choose button:hover::after{color:var(--ink)}
     <span class="kicker">Your game plan</span>
     <h2>Build your path in 60 seconds.</h2>
     <p class="lede"><span class="tap">Tap the path that sounds most like your home, then tap what it might need. </span>We will walk it together and decide what to keep, fix, improve, or skip.</p>
-    <div class="chips tap" id="pathPick" role="group" aria-label="Pick the path that sounds like your home" style="margin-top:14px"></div>
+    <div class="pathtiles tap" id="pathPick" role="group" aria-label="Pick the path that sounds like your home" style="margin-top:14px"></div>
     <div class="result" id="pathResult" style="margin-bottom:34px"></div>
     <h3>The White Glove Home Sale Method <small style="font-family:var(--sans);font-size:.85rem;color:var(--accent)">at no additional cost</small></h3>
     <div class="chips" id="chipsWG"></div>
@@ -521,19 +540,19 @@ body[data-mode="both"] .choose button:hover::after{color:var(--ink)}
     <h2>Marketing built to create demand.</h2>
     <p class="lede">Great marketing does more than show a house. It makes the right buyers want it. You get the same marketing on all three paths.</p>
     <div class="grid g3 rv" style="margin-top:22px">
-      <div class="card"><h3>Walkthrough video</h3><p>Your home gets its own walkthrough video, made for how buyers watch: on a phone, in short clips.</p></div>
+      <div class="card"><h3>Walkthrough video</h3><p>Your home gets its own walkthrough video, made for how buyers watch: on a phone, in short clips. <a class="more" href="https://claudiawebb.com/arlington-videos" target="_blank" rel="noopener noreferrer">Watch our videos &rarr;</a></p></div>
       <div class="card"><h3>Professional photography</h3><p>A polished, prepared home photographs better. We schedule photo day after the preparation is done.</p></div>
       <div class="card"><h3>Paid digital ads</h3><p>Targeted ads on Facebook and Instagram put your home in front of the people most likely to buy it.</p></div>
       <div class="card"><h3>Retargeting</h3><p>When someone looks at your home online, we keep it in front of them.</p></div>
       <div class="card"><h3>Daily social presence</h3><p>We post every day on Facebook, Instagram, TikTok and YouTube Shorts, so your home reaches an audience that already follows us.</p></div>
-      <div class="card"><h3>Open houses and MLS</h3><p>Your home goes on Bright MLS and in front of buyers in person, with a plan for every showing.</p></div>
+      <div class="card"><h3>Open houses and MLS</h3><p>Your home goes on Bright MLS and in front of buyers in person, with a plan for every showing. <a class="more" href="https://claudiawebb.com/listings" target="_blank" rel="noopener noreferrer">See our listings &rarr;</a></p></div>
       <div class="card"><h3>3D tour and floor plans</h3><p>Buyers can walk through your home online and see how every room connects before they ever visit.</p></div>
       <div class="card"><h3>Color brochures</h3><p>Every home gets color brochures, at every price, on every path.</p></div>
       <div class="card"><h3>AI answers buyer calls</h3><p>When buyers call about your home, an AI assistant answers their questions, so no call goes unanswered. The number is <a href="tel:+15715834240">571-583-4240</a>.</p></div>
-      <div class="card"><h3>A website for your home</h3><p>Your home gets its own page on our website, with photos, video and details, open to every buyer who searches.</p></div>
+      <div class="card"><h3>A website for your home</h3><p>Your home gets its own page on our website, with photos, video and details, open to every buyer who searches. <a class="more" href="https://claudiawebb.com/listings" target="_blank" rel="noopener noreferrer">See homes we have listed &rarr;</a></p></div>
       <div class="card"><h3>AI agents on your team</h3><p>AI agents work alongside Mike, Claudia and our team, answering buyer calls and helping us keep your marketing moving.</p></div>
       <div class="card"><h3>Weekly updates</h3><p>Every week you get an update on how your home is doing: showings, online views and what is happening in your local market.</p></div>
-      <div class="card"><h3>Neighborhood postcards</h3><p>Postcards go out to homes in your neighborhood, so the people who live nearby know your home is for sale.</p></div>
+      <div class="card"><h3>Neighborhood postcards</h3><p>Postcards go out to homes in your neighborhood, so the people who live nearby know your home is for sale. <a class="more" href="https://claudiawebb.com/home-value" target="_blank" rel="noopener noreferrer">Get your home value &rarr;</a></p></div>
     </div>
     <div class="vids two rv" style="margin-top:28px" id="mktVids"></div>
   </div>
@@ -743,14 +762,15 @@ function renderPlan(){
   $('#planSend').href = 'mailto:'+D.brand.email+'?subject='+encodeURIComponent('My home plan')+'&body='+encodeURIComponent(body);
 }
 const PATHS=[
-  {id:'mr',label:'Market-Ready',txt:'Your home already looks great and nothing needs to be done. We price it, market it, negotiate for you and stay with you through closing. You can skip the lists below.'},
-  {id:'wg',label:'White Glove',txt:'Your home could use some paint, repairs, cleaning or staging. The White Glove Home Sale Method covers that at no additional cost. Tap what your home might need below.'},
-  {id:'co',label:'Concierge',txt:'Your home needs something bigger, like a kitchen, a bathroom, floors or a roof. You renovate now and pay for the work at closing. Tap the projects you are curious about below.'}];
+  {id:'mr',label:'Market-Ready',color:'#2B6A5C',sub:'My home already looks great',txt:'Your home already looks great and nothing needs to be done. We price it, market it, negotiate for you and stay with you through closing. You can skip the lists below.'},
+  {id:'wg',label:'White Glove',color:'#2E3F6E',sub:'A little paint, repairs, cleaning or staging',txt:'Your home could use some paint, repairs, cleaning or staging. The White Glove Home Sale Method covers that at no additional cost. Tap what your home might need below.'},
+  {id:'co',label:'Concierge',color:'#8A5326',sub:'A bigger project, paid at closing',txt:'Your home needs something bigger, like a kitchen, a bathroom, floors or a roof. You renovate now and pay for the work at closing. Tap the projects you are curious about below.'}];
 let pathSel=null;
 function renderPath(){
-  $('#pathPick').innerHTML=PATHS.map(p=>`<button class="chip" data-p="${p.id}" aria-pressed="${pathSel===p.id}">${p.label}</button>`).join('');
-  const p=PATHS.find(x=>x.id===pathSel);
-  $('#pathResult').innerHTML=p?`<h4 style="margin:0 0 6px">${p.label}</h4><p style="margin:0">${p.txt}</p>`:'<p class="empty tap" style="margin:0">Tap the path that sounds most like your home. Your path does not change who you work with or how we market your home.</p>';
+  $('#pathPick').innerHTML=PATHS.map(p=>`<button class="ptile" style="--pc:${p.color}" data-p="${p.id}" aria-pressed="${pathSel===p.id}"><b>${p.label}</b><small>${p.sub}</small><span class="st"></span></button>`).join('');
+  const p=PATHS.find(x=>x.id===pathSel), box=$('#pathResult');
+  box.style.setProperty('--pc', p?p.color:'#2E3F6E');
+  box.innerHTML=p?`<h4 style="margin:0 0 6px;color:${p.color}">${p.label}</h4><p style="margin:0">${p.txt}</p>`:'<p class="empty tap" style="margin:0">Tap the path that sounds most like your home. Your path does not change who you work with or how we market your home.</p>';
   renderPlan();
 }
 const FLIPS=[['Keep','What already works. Leave it alone and save the money.'],['Fix','What would worry a buyer or an inspector. Handle it before it becomes a negotiation.'],['Improve','Updates buyers notice. We help you decide which ones are worth doing.'],['Skip','Projects that cost more than they return. We tell you so, and you keep your cash.']];
@@ -913,7 +933,7 @@ function observeCounters(){ const co=new IntersectionObserver(es=>es.forEach(e=>
   stepper('wgSteps','wgPanels',WG); stepper('byStepsNav','byPanels',BY);
   chipSet('chipsWG',WGI); chipSet('chipsCon',CON); renderFlips(); renderWish(); renderEst();
   ['chipsWG','chipsCon'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b)return; b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'); renderPlan();}));
-  $('#pathPick').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b)return; pathSel=(pathSel===b.dataset.p)?null:b.dataset.p; renderPath();});
+  $('#pathPick').addEventListener('click',e=>{const b=e.target.closest('.ptile'); if(!b)return; pathSel=(pathSel===b.dataset.p)?null:b.dataset.p; renderPath();});
   renderPath();
   if(COMBINED){
     MODE='seller'; build(); MODE='both';
